@@ -1,0 +1,21 @@
+name: Build Rass Live BIN
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -U platformio esptool
+      - run: pio run
+      - run: |
+          esptool.py --chip esp32 merge_bin -o Rass-Live-v3.0-merged-REAL.bin --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 .pio/build/esp32-2432s028/bootloader.bin 0x8000 .pio/build/esp32-2432s028/partitions.bin 0xe000 .pio/build/esp32-2432s028/boot_app0.bin 0x10000 .pio/build/esp32-2432s028/firmware.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rass-Live-v3.0-BIN
+          path: Rass-Live-v3.0-merged-REAL.bin
